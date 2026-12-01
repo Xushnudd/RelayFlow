@@ -1,0 +1,1 @@
+welcome = Assalomu alaykum. <b>{ $name }</b>! RelayFlow botiga xush kelibsiz.

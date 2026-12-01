@@ -1,0 +1,1 @@
+welcome = Привет, <b>{ $name }</b>! Добро пожаловать в RelayFlow.

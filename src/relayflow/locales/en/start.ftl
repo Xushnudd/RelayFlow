@@ -1,0 +1,1 @@
+welcome = Hi, <b>{ $name }</b>! Welcome to the RelayFlow bot.
