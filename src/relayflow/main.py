@@ -27,22 +27,19 @@ class UserManager(BaseManager):
 
 
 
+bot = Bot(token=settings.telegram_bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+dp = Dispatcher()
+
+i18nMiddleware = I18nMiddleware(
+    core=FluentRuntimeCore(path=BASE_DIR / "locales/{locale}"),
+    default_locale="en",
+    manager=UserManager(),
+)
+i18nMiddleware.setup(dp)
+
+dp.include_router(start.router)
+
 async def start_bot() -> None:
-    bot = Bot(
-        token=settings.telegram_bot_token,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
-    )
-    dp = Dispatcher()
-
-    dp.include_router(start.router)
-
-    i18nMiddleware = I18nMiddleware(
-        core=FluentRuntimeCore(path=BASE_DIR / "locales/{locale}"),
-        default_locale="en",
-        manager=UserManager(),
-    )
-    i18nMiddleware.setup(dp)
-
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
 
