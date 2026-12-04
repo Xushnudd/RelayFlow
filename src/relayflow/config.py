@@ -2,6 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     telegram_bot_token: str
+    telegram_channel: str
 
     environment: str = "dev"
     timezone: str = "Asia/Tashkent"

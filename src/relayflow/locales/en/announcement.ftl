@@ -1,0 +1,1 @@
+announcement_answer = Your message has been received. It will be posted to the channel shortly.

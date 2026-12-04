@@ -11,7 +11,7 @@ from aiogram_i18n import I18nMiddleware
 from aiogram_i18n.cores import FluentRuntimeCore
 from aiogram_i18n.managers import BaseManager
 
-from relayflow.handlers import start
+from relayflow.handlers import start, announcement
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -38,6 +38,7 @@ i18nMiddleware = I18nMiddleware(
 i18nMiddleware.setup(dp)
 
 dp.include_router(start.router)
+dp.include_router(announcement.router)
 
 async def start_bot() -> None:
     await bot.delete_webhook(drop_pending_updates=True)

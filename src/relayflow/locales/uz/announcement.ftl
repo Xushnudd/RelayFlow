@@ -1,0 +1,1 @@
+announcement_answer = Xabaringiz qabul qilindi. Biroz muddatda Kanalga chiqariladi.
