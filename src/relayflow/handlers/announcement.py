@@ -1,7 +1,7 @@
 from relayflow.config import settings
 
-from aiogram import Router, Bot
-from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram import Router, Bot, F
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram_i18n import I18nContext
 
 from relayflow.utils.is_subscribed import is_subscribed
@@ -14,10 +14,29 @@ async def announcement(m: Message, bot: Bot, i18n: I18nContext):
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
                 [InlineKeyboardButton(text=i18n.get("btn_follow"), url=f"https://t.me/{settings.telegram_channel}")],
-                [InlineKeyboardButton(text=i18n.get("btn_check"), callback_data="check_sub")]
+                [InlineKeyboardButton(text=i18n.get("btn_check"), callback_data=f"check_sub:{m.message_id}")]
             ]
         )
         await m.answer(i18n.get("caption_follow_check"), reply_markup=kb)
     else:
         await m.answer(i18n.get("announcement_answer"))
         await m.copy_to(chat_id=f"@{settings.telegram_channel}")
+
+
+
+@router.callback_query(F.data.startswith("check_sub:"))
+async def check_subscribed(c: CallbackQuery, bot: Bot, i18n: I18nContext):
+    if not await is_subscribed(bot=bot, user_id=c.from_user.id):
+        await c.answer(i18n.get("caption_follow_check"), show_alert=True)
+    else:
+        await c.message.delete()
+        await bot.copy_message(
+            chat_id=f"@{settings.telegram_channel}",
+            from_chat_id=int(c.from_user.id),
+            message_id=int(c.data.split(":")[1])
+        )
+        await bot.send_message(
+            chat_id=int(c.from_user.id),
+            text=i18n.get("announcement_answer")
+        )
+        await c.answer()
