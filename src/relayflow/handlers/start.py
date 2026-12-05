@@ -1,5 +1,5 @@
 from aiogram import Router
-from aiogram.types import Message
+from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 from aiogram.filters import CommandStart
 from aiogram_i18n import I18nContext
 
@@ -13,5 +13,13 @@ async def start(m: Message, i18n: I18nContext) -> None:
     firstname = m.from_user.first_name
     lastname = m.from_user.last_name or ""
     fullname = f"{firstname} {lastname}".strip()
+
+    kb = ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=i18n.get("btn_send_post"))],
+            [KeyboardButton(text=i18n.get("btn_change_lang"))]
+        ],
+        resize_keyboard=True
+    )
     
-    await m.answer(i18n.get("welcome", name=fullname))
+    await m.answer(i18n.get("welcome", name=fullname), reply_markup=kb)

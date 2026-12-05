@@ -1,15 +1,29 @@
-from relayflow.config import settings
-
 from aiogram import Router, Bot, F
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
-from aiogram_i18n import I18nContext
+from aiogram.filters import StateFilter
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import StatesGroup, State
+from aiogram_i18n import I18nContext, LazyFilter
 
+from relayflow.config import settings
 from relayflow.utils.is_subscribed import is_subscribed
 
 router = Router()
 
-@router.message()
-async def announcement(m: Message, bot: Bot, i18n: I18nContext) -> None:
+class PostState(StatesGroup):
+    waiting_for_post = State()
+
+    
+
+@router.message(LazyFilter("btn_send_post"))
+async def start_announcement(m: Message, state: FSMContext, i18n: I18nContext) -> None:
+    await state.set_state(PostState.waiting_for_post)
+    await m.answer(i18n.get("announcement_send_post"))
+
+
+
+@router.message(StateFilter(PostState.waiting_for_post))
+async def announcement(m: Message, state: FSMContext, bot: Bot, i18n: I18nContext) -> None:
     if not await is_subscribed(bot=bot, user_id=m.from_user.id):
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
@@ -21,6 +35,7 @@ async def announcement(m: Message, bot: Bot, i18n: I18nContext) -> None:
     else:
         await m.copy_to(chat_id=f"@{settings.telegram_channel}")
         await m.answer(i18n.get("announcement_answer"))
+    await state.clear()
 
 
 
