@@ -9,7 +9,7 @@ from relayflow.utils.is_subscribed import is_subscribed
 router = Router()
 
 @router.message()
-async def announcement(m: Message, bot: Bot, i18n: I18nContext):
+async def announcement(m: Message, bot: Bot, i18n: I18nContext) -> None:
     if not await is_subscribed(bot=bot, user_id=m.from_user.id):
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
@@ -19,13 +19,13 @@ async def announcement(m: Message, bot: Bot, i18n: I18nContext):
         )
         await m.answer(i18n.get("caption_follow_check"), reply_markup=kb)
     else:
-        await m.answer(i18n.get("announcement_answer"))
         await m.copy_to(chat_id=f"@{settings.telegram_channel}")
+        await m.answer(i18n.get("announcement_answer"))
 
 
 
 @router.callback_query(F.data.startswith("check_sub:"))
-async def check_subscribed(c: CallbackQuery, bot: Bot, i18n: I18nContext):
+async def check_subscribed(c: CallbackQuery, bot: Bot, i18n: I18nContext) -> None:
     if not await is_subscribed(bot=bot, user_id=c.from_user.id):
         await c.answer(i18n.get("caption_follow_check"), show_alert=True)
     else:
