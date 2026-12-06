@@ -1,11 +1,12 @@
 from aiogram import Router
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 from aiogram.filters import CommandStart
-from aiogram_i18n import I18nContext
+from aiogram_i18n import I18nContext, LazyFilter
 
 router = Router()
 
 @router.message(CommandStart())
+@router.message(LazyFilter("main_menu"))
 async def start(m: Message, i18n: I18nContext) -> None:
     """
     This handler receives messages with `/start` command

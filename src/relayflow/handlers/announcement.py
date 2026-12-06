@@ -1,6 +1,6 @@
 from aiogram import Router, Bot, F
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
-from aiogram.filters import StateFilter
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.filters import CommandStart, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
 from aiogram_i18n import I18nContext, LazyFilter
@@ -17,12 +17,22 @@ class PostState(StatesGroup):
 
 @router.message(LazyFilter("btn_send_post"))
 async def start_announcement(m: Message, state: FSMContext, i18n: I18nContext) -> None:
+    kb = ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=i18n.get("main_menu"))]
+        ],
+        resize_keyboard=True
+    )
     await state.set_state(PostState.waiting_for_post)
-    await m.answer(i18n.get("announcement_send_post"))
+    await m.answer(i18n.get("announcement_send_post"), reply_markup=kb)
 
 
 
-@router.message(StateFilter(PostState.waiting_for_post))
+@router.message(
+        StateFilter(PostState.waiting_for_post),
+        ~LazyFilter("main_menu"),
+        ~CommandStart()
+)
 async def announcement(m: Message, state: FSMContext, bot: Bot, i18n: I18nContext) -> None:
     if not await is_subscribed(bot=bot, user_id=m.from_user.id):
         kb = InlineKeyboardMarkup(
