@@ -2,6 +2,7 @@ import asyncpg
 from aiogram import Router
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 from aiogram.filters import CommandStart
+from aiogram.fsm.context import FSMContext
 from aiogram_i18n import I18nContext, LazyFilter
 
 from relayflow.db.users import add_user
@@ -10,7 +11,12 @@ router = Router()
 
 @router.message(CommandStart())
 @router.message(LazyFilter("main_menu"))
-async def start(m: Message, pool: asyncpg.Pool, i18n: I18nContext) -> None:
+async def start(
+    m: Message,
+    pool: asyncpg.Pool, 
+    i18n: I18nContext,
+    state: FSMContext
+) -> None:
     """
     This handler receives messages with `/start` command
     """
@@ -32,3 +38,4 @@ async def start(m: Message, pool: asyncpg.Pool, i18n: I18nContext) -> None:
 
     await add_user(pool=pool, telegram_id=user_id)
     await m.answer(i18n.get("welcome", name=fullname), reply_markup=kb)
+    await state.clear()

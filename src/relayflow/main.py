@@ -14,7 +14,7 @@ from relayflow.config import settings
 from relayflow.db.connection import create_pool, init_db
 from relayflow.db.users import get_user_lang, set_user_lang
 
-from relayflow.handlers import start, announcement
+from relayflow.handlers import start, announcement, select_language
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -50,6 +50,7 @@ i18nMiddleware.setup(dp)
 
 dp.include_router(start.router)
 dp.include_router(announcement.router)
+dp.include_router(select_language.router)
 
 async def start_bot() -> None:
     pool = await create_pool(settings.database_url)
