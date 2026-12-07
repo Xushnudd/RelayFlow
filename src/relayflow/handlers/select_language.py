@@ -33,4 +33,4 @@ async def check_lang(
     await i18n.set_locale(c.data)
     await c.answer()
     await c.message.delete()
-    await start(c.message, pool=pool, i18n=i18n, state=state)
+    await start(c, pool=pool, i18n=i18n, state=state)
